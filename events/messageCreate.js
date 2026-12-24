@@ -3,16 +3,19 @@ module.exports = {
   async execute(client, message) {
     if (message.author.bot) return;
 
-    const prefix = process.env.PREFIX || '!';
-    if (!message.content.startsWith(prefix)) return;
+    const match = message.content.match(/^h!(\S+)(?:\s+([\s\S]*))?$/i);
+    if (!match) return;
 
-    const args = message.content.slice(prefix.length).trim().split(/\s+/);
-    const commandName = args.shift()?.toLowerCase();
-    if (!commandName) return;
-
+    const commandName = match[1].toLowerCase();
     const command = client.commands.get(commandName);
     if (!command) return;
 
-    await command.execute(message, args, client);
+    try {
+      await message.delete();
+    } catch (error) {
+      console.error(`Could not delete prefix command message ${message.id}:`, error);
+    }
+
+    await command.execute(message, match[2] ? [match[2]] : [], client);
   },
 };
