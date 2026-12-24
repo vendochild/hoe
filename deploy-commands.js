@@ -14,6 +14,7 @@ async function deployCommands() {
   const commands = fs.readdirSync(commandsPath)
     .filter((file) => file.endsWith('.js'))
     .map((file) => require(path.join(commandsPath, file)))
+    .filter((command) => command.data)
     .map((command) => command.data.toJSON());
 
   const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);

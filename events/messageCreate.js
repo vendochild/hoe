@@ -10,10 +10,12 @@ module.exports = {
     const command = client.commands.get(commandName);
     if (!command) return;
 
-    try {
-      await message.delete();
-    } catch (error) {
-      console.error(`Could not delete prefix command message ${message.id}:`, error);
+    if (!command.deletesInvocationMessage) {
+      try {
+        await message.delete();
+      } catch (error) {
+        console.error(`Could not delete prefix command message ${message.id}:`, error);
+      }
     }
 
     await command.execute(message, match[2] ? [match[2]] : [], client);
